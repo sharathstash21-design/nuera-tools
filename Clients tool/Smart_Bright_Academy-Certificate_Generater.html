@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUΞRA Suite V23 (Restored & Fixed)</title>
+    <style>
+        /* FONTS */
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto:wght@300;400;500;700;900&family=Great+Vibes&family=Merriweather:wght@300;400;700&display=swap');
+
+        /* === LAYOUT === */
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            height: 100vh;
+            background: #000;
+            overflow: hidden;
+        }
+
+        /* === 1. LOGIN SCREEN === */
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000000, #1a1a1a);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+        }
+
+        .login-box {
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(15px);
+            padding: 50px;
+            border-radius: 12px;
+            text-align: center;
+            width: 350px;
+            border: 1px solid #333;
+            box-shadow: 0 0 40px rgba(211, 47, 47, 0.2);
+        }
+
+        .login-box h2 {
+            letter-spacing: 4px;
+            font-weight: 300;
+            margin-bottom: 5px;
+            color: #fff;
+        }
+
+        .login-box input {
+            padding: 15px;
+            width: 100%;
+            margin-bottom: 20px;
+            font-size: 16px;
+            text-align: center;
+            background: #000;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 4px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .login-box button {
+            background: #d32f2f;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            border-radius: 4px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* === 2. SIDEBAR === */
+        .no-print {
+            width: 400px;
+            height: 100%;
+            background: #121212;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #222;
+            z-index: 10;
+            color: #ccc;
+        }
+
+        .controls-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .nuera-footer {
+            flex-shrink: 0;
+            padding: 20px;
+            background: #0a0a0a;
+            border-top: 1px solid #333;
+            text-align: center;
+            font-size: 8pt;
+            color: #666;
+            z-index: 20;
+            letter-spacing: 1px;
+        }
+
+        .nuera-footer a {
+            color: #d32f2f;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        h3 {
+            margin-top: 0;
+            color: #fff;
+            border-bottom: 2px solid #d32f2f;
+            padding-bottom: 15px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #d32f2f;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+
+        label {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 5px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        input[type=range] {
+            width: 100%;
+            margin-bottom: 15px;
+            accent-color: #d32f2f;
+            cursor: pointer;
+            height: 4px;
+            background: #333;
+        }
+
+        input[type=text],
+        input[type=number],
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            color: white;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #d32f2f;
+        }
+
+        .file-group {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .file-btn {
+            background: #1e1e1e;
+            border: 1px dashed #444;
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 10px;
+            color: #888;
+        }
+
+        .print-btn {
+            background: #d32f2f;
+            color: white;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 25px;
+            border-radius: 4px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* === PREVIEW AREA === */
+        .preview-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: auto;
+            padding: 40px;
+            background: #050505;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- A4 CONTAINER --- */
+        .certificate-wrapper {
+            width: 297mm;
+            height: 210mm;
+            min-width: 297mm;
+            min-height: 210mm;
+            background: white;
+            box-shadow: 0 0 100px rgba(0, 0, 0, 0.9);
+            position: relative;
+            display: none;
+            transform-origin: top center;
+        }
+
+        .show-cert {
+            display: block;
+        }
+
+        /* IMAGES */
+        .logo-img {
+            height: 100px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .sig-img {
+            height: 60px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .seal-img {
+            height: 110px;
+            width: 110px;
+            object-fit: contain;
+            opacity: 0.9;
+            mix-blend-mode: multiply;
+            transform: rotate(-5deg);
+        }
+
+        .sig-name-text {
+            font-family: 'Roboto', sans-serif;
+            font-size: 10pt;
+            font-weight: bold;
+            margin-top: 5px;
+            color: #000;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .subject-row {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 5px;
+            align-items: center;
+        }
+
+        .del-btn {
+            background: #1a1a1a;
+            color: #ff5252;
+            border: 1px solid #333;
+            width: 30px;
+            height: 36px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .add-btn {
+            background: #2e7d32;
+            color: white;
+            width: 100%;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 5px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        /* ================= 1. MARKSHEET ================= */
+        .mark-container {
+            width: 100%;
+            height: 100%;
+            padding: 30px 40px;
+            box-sizing: border-box;
+            border: 3px solid #000;
+            position: relative;
+            color: black;
+        }
+
+        .mark-header {
+            position: relative;
+            height: 130px;
+            border-bottom: 2px solid #000;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mark-logo-wrapper {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+        }
+
+        .mark-title-block {
+            text-align: center;
+            width: 100%;
+            z-index: 1;
+        }
+
+        .mark-inst-name {
+            font-size: 24pt;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #000;
+            font-family: 'Cinzel', serif;
+        }
+
+        .marks-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .marks-grid th {
+            background: #e0e0e0;
+            padding: 8px;
+            border: 1px solid #000;
+            text-align: left;
+            font-size: 11pt;
+            color: black;
+        }
+
+        .marks-grid td {
+            padding: 8px;
+            border: 1px solid #000;
+            font-size: 11pt;
+            color: black;
+        }
+
+        /* Marksheet Footer: Seal Moved Down */
+        .footer-marks {
+            position: absolute;
+            bottom: 70px;
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px;
+            align-items: flex-end;
+        }
+
+        .mark-seal-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            height: 150px;
+        }
+
+        /* ================= 2. GENERAL ================= */
+        .gen-border {
+            border: 15px solid #2c3e50;
+            height: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+            width: 100%;
+            color: black;
+        }
+
+        .gen-inner {
+            border: 3px solid #c0a062;
+            height: 100%;
+            padding: 30px 40px;
+            box-sizing: border-box;
+            text-align: center;
+            position: relative;
+            background: #fffaf0;
+        }
+
+        .gen-inst-name {
+            font-family: 'Cinzel', serif;
+            font-size: 26pt;
+            font-weight: 900;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .gen-title {
+            font-family: 'Cinzel', serif;
+            font-size: 36pt;
+            color: #c0a062;
+            letter-spacing: 3px;
+            margin: 20px 0;
+            text-shadow: 1px 1px 0px #000;
+        }
+
+        .gen-cursive {
+            font-family: 'Great Vibes', cursive;
+            font-size: 55pt;
+            color: #2c3e50;
+            margin: 10px 0;
+            border-bottom: 1px solid #ccc;
+            display: inline-block;
+            min-width: 400px;
+        }
+
+        /* ================= 3. FRENCH (UPDATED POSITIONS) ================= */
+        .french-bg {
+            background: white;
+            background-image: radial-gradient(#e3f2fd 2px, transparent 2px);
+            background-size: 30px 30px;
+            padding: 40px;
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            color: black;
+        }
+
+        .french-border {
+            border: 5px double #002395;
+            height: 100%;
+            padding: 10px 20px 20px 20px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* Logo Moved Up using margin-top negative */
+        .fr-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            height: 90px;
+            margin-top: 1px;
+        }
+
+        .marianne {
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 9pt;
+            width: 100px;
+        }
+
+        .marianne span {
+            display: block;
+            font-size: 20px;
+            margin: 0;
+            line-height: 1;
+        }
+
+        .fr-ministry {
+            text-align: center;
+            font-weight: bold;
+            font-size: 18pt;
+            text-transform: uppercase;
+            color: #002395;
+            margin-top: 5px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .fr-title-main {
+            text-align: center;
+            font-size: 26pt;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-top: 20px;
+            color: #002395;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+        }
+
+        .fr-legal {
+            font-size: 9pt;
+            margin-top: 20px;
+            line-height: 1.4;
+            color: #555;
+            text-align: left;
+            margin-left: 40px;
+            font-style: italic;
+        }
+
+        .fr-student-block {
+            margin: 15px auto;
+            text-align: center;
+            font-size: 14pt;
+            width: 80%;
+            border-top: 1px solid #002395;
+            border-bottom: 1px solid #002395;
+            padding: 10px 0;
+            background: rgba(227, 242, 253, 0.3);
+        }
+
+        .fr-table {
+            width: 70%;
+            margin: 15px auto;
+            border-collapse: collapse;
+            font-size: 10pt;
+        }
+
+        .fr-table th {
+            background: #002395;
+            color: white;
+            padding: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .fr-table td {
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+        }
+
+        /* Footer Pushed Down (Bottom 40px) */
+        .fr-footer-row {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        /* ================= 4. GERMAN (UPDATED POSITIONS) ================= */
+        .german-layout {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            color: black;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .german-sidebar {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 80px;
+            background: #1a1a1a;
+            color: white;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            text-align: center;
+            font-weight: bold;
+            letter-spacing: 5px;
+            font-size: 16pt;
+            padding: 20px 0;
+            border-right: 5px solid #008000;
+            z-index: 2;
+        }
+
+        /* Padding Adjusted: Top 20px (Logo Up), Bottom 20px */
+        .german-content {
+            margin-left: 80px;
+            padding: 20px 50px;
+            position: relative;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .de-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid #008000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .de-title {
+            font-size: 32pt;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #000;
+            line-height: 1;
+        }
+
+        .de-subtitle {
+            font-size: 12pt;
+            color: #008000;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        .de-student-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+
+        .de-label {
+            font-size: 9pt;
+            color: #666;
+            text-transform: uppercase;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .de-value {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #000;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            display: block;
+        }
+
+        .de-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .de-table th {
+            text-align: left;
+            color: #008000;
+            border-bottom: 2px solid #008000;
+            padding: 10px;
+            font-size: 10pt;
+            text-transform: uppercase;
+        }
+
+        .de-table td {
+            border-bottom: 1px solid #eee;
+            padding: 10px 10px;
+            font-weight: bold;
+            font-size: 12pt;
+        }
+
+        .de-total-row {
+            background: #f0f9f0;
+            color: #008000;
+            font-size: 14pt;
+        }
+
+        /* Footer Pushed Down (Bottom 40px) */
+        .de-footer {
+            position: absolute;
+            bottom: 40px;
+            left: 130px;
+            right: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0 !important;
+            }
+
+            html,
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 297mm !important;
+                height: 210mm !important;
+                overflow: hidden !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                display: block;
+            }
+
+            .no-print,
+            #login-overlay {
+                display: none !important;
+            }
+
+            .preview-area {
+                display: block;
+                padding: 0;
+                background: white;
+                overflow: visible;
+            }
+
+            .certificate-wrapper {
+                display: none !important;
+            }
+
+            .certificate-wrapper.show-cert {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 297mm !important;
+                height: 210mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2 style="margin-top:0;">NUΞRA SYSTEM</h2>
+            <p>SECURE CERTIFICATE SUITE</p>
+            <input type="password" id="passwordInput" placeholder="ENTER ACCESS KEY">
+            <button onclick="checkLogin()">INITIALIZE</button>
+            <p id="errorMsg" style="color:#ff5252; display:none; margin-top:15px; font-weight:bold;">ACCESS DENIED</p>
+            <div style="margin-top: 30px; font-size: 7pt; color: #666; opacity: 0.6; letter-spacing: 2px;">
+                V23.0 // LICENSED TO NUΞRA SPACE
+            </div>
+        </div>
+    </div>
+
+    <div class="no-print">
+        <div class="controls-scroll">
+            <h3>🎓 Control Center</h3>
+
+            <div class="section-title">1. Template & Assets</div>
+            <select id="templateSelect" onchange="toggleTemplate()">
+                <option value="marksheet">📜 Marksheet (Dynamic)</option>
+                <option value="general">🌍 General (Gold)</option>
+                <option value="french">🇫🇷 French (Official)</option>
+                <option value="german">🇩🇪 German (Pro)</option>
+            </select>
+
+            <div class="file-group">
+                <input type="file" accept="image/*" class="file-btn" onchange="loadLogo(event)" title="Upload Logo">
+                <input type="file" accept="image/*" class="file-btn" onchange="loadSig(event)" title="Upload Sign">
+                <input type="file" accept="image/*" class="file-btn" onchange="loadSeal(event)" title="Upload Seal">
+            </div>
+
+            <label>Logo Size:</label> <input type="range" min="50" max="300" value="100"
+                oninput="resizeImage('logo', this.value)">
+            <label>Seal Size:</label> <input type="range" min="50" max="300" value="110"
+                oninput="resizeImage('seal', this.value)">
+            <label>Sign Image Size:</label> <input type="range" min="30" max="200" value="60"
+                oninput="resizeImage('sig', this.value)">
+            <label>Sign Name Text Size:</label> <input type="range" min="8" max="24" value="10"
+                oninput="resizeImage('sigtext', this.value)">
+
+            <div class="section-title">2. Details</div>
+            <input type="text" id="inpName" placeholder="Student Name" oninput="updateAll()">
+            <input type="text" id="inpId" placeholder="Reg No / DOB" oninput="updateAll()">
+            <input type="text" id="inpCourse" placeholder="Course Name" oninput="updateAll()">
+            <input type="text" id="inpDur" placeholder="Duration (e.g. Jan 2026)" oninput="updateAll()">
+
+            <input type="text" id="inpSigName" placeholder="Signatory Name (e.g. Dr. Kumar)" oninput="updateAll()"
+                style="border-color: #d32f2f;">
+
+            <label>Overall Grade / Level:</label>
+            <select id="inpGrade" onchange="updateAll()">
+                <option value="A1">A1 (Beginner)</option>
+                <option value="A2">A2 (Elementary)</option>
+                <option value="B1">B1 (Intermediate)</option>
+                <option value="B2">B2 (Upper Intermediate)</option>
+                <option value="A">Grade A</option>
+                <option value="A+">Grade A+</option>
+                <option value="O">Grade O (Outstanding)</option>
+            </select>
+
+            <input type="text" id="inpPlace" placeholder="Place of Birth (e.g. Chennai)" oninput="updateAll()">
+            <input type="text" id="inpDate" placeholder="Date of Issue" oninput="updateAll()">
+
+            <div id="dynamic-subjects-area">
+                <div class="section-title">3. Marks Data</div>
+                <div id="subject-list"></div>
+                <button class="add-btn" onclick="addSubjectRow()">+ ADD ROW</button>
+            </div>
+
+            <div id="fixed-skills-area" class="hidden">
+                <div class="section-title">3. Lang Scores ( / 25 )</div>
+                <div style="display: flex; gap:5px;">
+                    <input type="number" id="s1" placeholder="L" oninput="updateAll()">
+                    <input type="number" id="s2" placeholder="R" oninput="updateAll()">
+                    <input type="number" id="s3" placeholder="W" oninput="updateAll()">
+                    <input type="number" id="s4" placeholder="S" oninput="updateAll()">
+                </div>
+            </div>
+
+            <button class="print-btn" onclick="triggerPrint()">🖨️ DOWNLOAD / PRINT</button>
+        </div>
+
+        <div class="nuera-footer">
+            Powered by <a href="https://nuera.space" target="_blank">NUΞRA</a><br>
+            Digital Automation Solutions<br>
+            <span style="color:#555;">📞 Support: +91 9944152130</span>
+        </div>
+    </div>
+
+    <div class="preview-area">
+
+        <div id="cert-marksheet" class="certificate-wrapper show-cert">
+            <div class="mark-container">
+                <div class="mark-header">
+                    <div class="mark-logo-wrapper"><img src="" class="logo-img display-logo" alt="Logo"></div>
+                    <div class="mark-title-block">
+                        <div class="mark-inst-name">SMART BRIGHT ACADEMY</div>
+                        <div style="font-size: 10pt; color: #555;">Reg No: UDYAM-TN-07-0032183 | ERODE, TAMIL NADU</div>
+                        <h2 style="margin: 5px 0; text-decoration: underline;">STATEMENT OF MARKS</h2>
+                    </div>
+                </div>
+                <table style="width:100%; margin-bottom:15px; font-size:12pt; border: 1px solid #000; padding: 10px;">
+                    <tr>
+                        <td style="padding:5px;"><strong>Name of Candidate:</strong> <span class="dName">Name</span>
+                        </td>
+                        <td style="padding:5px;"><strong>Reg No:</strong> <span class="dId">123</span></td>
+                    </tr>
+                    <tr>
+                        <td style="padding:5px;"><strong>Course Title:</strong> <span class="dCourse">Course</span></td>
+                        <td style="padding:5px;"><strong>Session:</strong> <span class="dDur">Jan 2026</span></td>
+                    </tr>
+                </table>
+                <table class="marks-grid">
+                    <thead>
+                        <tr>
+                            <th style="width: 40%;">Subject</th>
+                            <th>Max</th>
+                            <th>Min</th>
+                            <th>Obtained</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody id="marksheet-body"></tbody>
+                    <tfoot>
+                        <tr style="background: #f0f0f0; font-weight: bold;">
+                            <td colspan="3" style="text-align: right; padding-right:10px;">GRAND TOTAL</td>
+                            <td id="grandTotalDisplay">0</td>
+                            <td id="maxTotalDisplay">/ 0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <div class="footer-marks">
+
+                    <div style="text-align:center; position: relative; top: 40px;">
+                        <img src="" class="seal-img display-seal" style="height: 100px;" alt=""><br>
+                    </div>
+                    <div style="text-align:center;">
+                        <img src="" class="sig-img display-sig" alt="Sig">
+                        <div class="dSigName sig-name-text"></div>
+                        <div style="border-top: 1px solid #000; width: 150px; margin-top:2px;"><strong>Authorized
+                                Signatory</strong></div>
+                    </div>
+                </div>
+                <div style="position: absolute; bottom: 20px; left: 40px; font-size: 11pt;">Date: <span
+                        class="dDate">23/01/2026</span></div>
+            </div>
+        </div>
+
+        <div id="cert-general" class="certificate-wrapper hidden">
+            <div class="gen-border">
+                <div class="gen-inner">
+                    <img src="" class="logo-img display-logo" alt="Logo">
+                    <div class="gen-inst-name">SMART BRIGHT ACADEMY</div>
+                    <div style="font-size:10pt; letter-spacing: 2px;">GOVT REG: UDYAM-TN-07-0032183</div>
+                    <div class="gen-title">CERTIFICATE OF COMPLETION</div>
+                    <p style="font-size:14pt; font-style:italic; color:#555;">This is to certify that</p>
+                    <div class="gen-cursive dName">Student Name</div>
+                    <p style="font-size:14pt; color:#555;">has successfully completed the comprehensive course in</p>
+                    <h2 style="font-size:26pt; color:#2c3e50; text-transform:uppercase; margin: 10px 0;"
+                        class="dCourse">COURSE NAME</h2>
+                    <p style="font-size:14pt;">Achieving a performance Grade of <strong>'<span
+                                class="dLevel">A</span>'</strong></p>
+
+                    <div style="position:absolute; bottom:60px; right:850px; text-align:center;">
+                        <img src="" class="seal-img display-seal" style="height:120px; width:120px;" alt="">
+                    </div>
+
+                    <div style="position:absolute; bottom:40px; right:80px; text-align:center;">
+                        <img src="" class="sig-img display-sig" alt="Sig">
+                        <div class="dSigName sig-name-text"></div>
+                        <div style="border-top:2px solid #2c3e50; width:200px; padding-top:5px;">
+                            <strong>Director</strong>
+                        </div>
+                    </div>
+                    <div style="position:absolute; bottom:40px; left:100px;">Date: <span class="dDate">23/01/2026</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cert-french" class="certificate-wrapper hidden">
+            <div class="french-bg">
+                <div class="french-border">
+                    <div class="fr-header">
+                        <div class="marianne">RÉPUBLIQUE<br>FRANÇAISE<span>⚓</span></div>
+                        <div style="flex:1;">
+                            <div class="fr-ministry">MINISTÈRE DE L'ÉDUCATION NATIONALE</div>
+                        </div>
+                        <div style="width:100px; text-align:right;"><img src="" class="logo-img display-logo"
+                                alt="Logo"></div>
+                    </div>
+                    <div class="fr-title-main">DIPLÔME D'ÉTUDES EN LANGUE FRANÇAISE</div>
+                    <div style="text-align:center; font-size:16pt; margin-top:5px; color:#555;">DELF <span
+                            class="dLevel">A1</span></div>
+                    <div class="fr-legal">Vu le Code de l'éducation...<br>Vu le procès-verbal du jury... <span
+                            class="dDate">Date</span> ;</div>
+                    <p style="margin-left:40px; margin-top:20px;">Le recteur de l'académie (ou Directeur) atteste que :
+                    </p>
+                    <div class="fr-student-block"><span class="dName"
+                            style="font-weight:bold; font-size:22pt; display:block;">STUDENT NAME</span><span
+                            style="font-size:12pt; color:#555;">Né(e) le / Born on: <span class="dId">DOB</span></span>
+                    </div>
+                    <table class="fr-table">
+                        <tr>
+                            <th>Epreuves (Skills)</th>
+                            <th>Note / 25</th>
+                        </tr>
+                        <tr>
+                            <td>Compréhension de l'oral</td>
+                            <td class="valS1">0</td>
+                        </tr>
+                        <tr>
+                            <td>Compréhension des écrits</td>
+                            <td class="valS2">0</td>
+                        </tr>
+                        <tr>
+                            <td>Production écrite</td>
+                            <td class="valS3">0</td>
+                        </tr>
+                        <tr>
+                            <td>Production orale</td>
+                            <td class="valS4">0</td>
+                        </tr>
+                        <tr style="background:#e3f2fd;">
+                            <td style="text-align:right;"><strong>TOTAL / 100</strong></td>
+                            <td class="dTotalLang" style="font-size:14pt;">0</td>
+                        </tr>
+                    </table>
+                    <div class="fr-footer-row">
+                        <div>Fait à : <strong>ERODE</strong><br>Le : <strong class="dDate">Date</strong></div>
+                        <div style="display:flex; align-items:flex-end; gap:30px;">
+                            <img src="" class="seal-img display-seal" style="height:90px;" alt="">
+                            <div style="text-align:center;">
+                                <img src="" class="sig-img display-sig" alt="Sig">
+                                <div class="dSigName sig-name-text"></div>
+                                <div style="border-top:1px solid #000; width:200px; padding-top:5px;"></div>
+                                <strong>Le Président du Jury</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="cert-german" class="certificate-wrapper hidden">
+            <div class="german-layout">
+                <div class="german-sidebar">ZERTIFIKAT DEUTSCH</div>
+                <div class="german-content">
+                    <div class="de-header">
+                        <div>
+                            <div class="de-title">ZEUGNIS</div>
+                            <div class="de-subtitle">GOETHE-ZERTIFIKAT <span class="dLevel">A1</span>: START DEUTSCH 1
+                            </div>
+                        </div>
+                        <div><img src="" class="logo-img display-logo" alt="Logo"></div>
+                    </div>
+                    <div class="de-student-grid">
+                        <div><span class="de-label">Vorname, Nachname / Name</span><span class="de-value dName">Student
+                                Name</span></div>
+                        <div><span class="de-label">Geburtsdatum / Date of Birth</span><span
+                                class="de-value dId">DOB</span></div>
+                        <div><span class="de-label">Geburtsort / Place of Birth</span><span
+                                class="de-value dPlace">Chennai</span></div>
+                    </div>
+                    <p style="margin-top:20px; font-style:italic;">Der/Die Teilnehmende hat die Prüfung mit folgendem
+                        Ergebnis abgelegt:</p>
+                    <table class="de-table">
+                        <tr>
+                            <th>Modul (Module)</th>
+                            <th>Erreichte Punktzahl</th>
+                        </tr>
+                        <tr>
+                            <td>Hören (Listening)</td>
+                            <td><span class="valS1">0</span> / 25</td>
+                        </tr>
+                        <tr>
+                            <td>Lesen (Reading)</td>
+                            <td><span class="valS2">0</span> / 25</td>
+                        </tr>
+                        <tr>
+                            <td>Schreiben (Writing)</td>
+                            <td><span class="valS3">0</span> / 25</td>
+                        </tr>
+                        <tr>
+                            <td>Sprechen (Speaking)</td>
+                            <td><span class="valS4">0</span> / 25</td>
+                        </tr>
+                        <tr class="de-total-row">
+                            <td>GESAMTPUNKTZAHL</td>
+                            <td><span class="dTotalLang">0</span> / 100</td>
+                        </tr>
+                    </table>
+                    <div class="de-footer">
+                        <div><span class="de-label">Ort, Datum / Place, Date</span><br><strong>Erode, <span
+                                    class="dDate">Date</span></strong></div>
+                        <div style="text-align:center; display:flex; gap:20px; align-items:flex-end;">
+                            <img src="" class="seal-img display-seal" style="height:100px;" alt="">
+                            <div style="text-align:center;">
+                                <img src="" class="sig-img display-sig" alt="Sig">
+                                <div class="dSigName sig-name-text"></div>
+                                <div style="border-top:1px solid #000; width:200px; margin-top:5px;"></div>
+                                <strong>Prüfungszentrum</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function checkLogin() {
+            if (document.getElementById('passwordInput').value === "admin123") {
+                document.getElementById('login-overlay').style.display = 'none';
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        }
+
+        function triggerPrint() {
+            window.print();
+        }
+
+        function resizeImage(type, val) {
+            if (type === 'logo') { document.querySelectorAll('.display-logo').forEach(el => el.style.height = val + 'px'); }
+            if (type === 'seal') { document.querySelectorAll('.display-seal').forEach(el => { el.style.height = val + 'px'; el.style.width = val + 'px'; }); }
+            if (type === 'sig') { document.querySelectorAll('.display-sig').forEach(el => el.style.height = val + 'px'); }
+            if (type === 'sigtext') { document.querySelectorAll('.sig-name-text').forEach(el => el.style.fontSize = val + 'pt'); }
+        }
+
+        let subjects = [
+            { name: "Core Theory", max: 100, min: 40, obt: "" },
+            { name: "Practical Lab", max: 100, min: 40, obt: "" },
+            { name: "Viva Voce", max: 50, min: 20, obt: "" },
+            { name: "Communication", max: 50, min: 20, obt: "" }
+        ];
+
+        function renderSubjectInputs() {
+            let container = document.getElementById('subject-list');
+            container.innerHTML = "";
+            subjects.forEach((sub, index) => {
+                let row = document.createElement('div');
+                row.className = 'subject-row';
+                row.innerHTML = `
+                <input type="text" value="${sub.name}" oninput="updateSubData(${index}, 'name', this.value)">
+                <input type="number" value="${sub.max}" style="width:50px" oninput="updateSubData(${index}, 'max', this.value)">
+                <input type="number" value="${sub.obt}" style="width:50px" oninput="updateSubData(${index}, 'obt', this.value)">
+                <button class="del-btn" onclick="removeSubject(${index})">×</button>
+            `;
+                container.appendChild(row);
+            });
+            updateMarksheetTable();
+        }
+
+        function addSubjectRow() { subjects.push({ name: "", max: 100, min: 35, obt: "" }); renderSubjectInputs(); }
+        function removeSubject(index) { subjects.splice(index, 1); renderSubjectInputs(); }
+        function updateSubData(index, field, value) { subjects[index][field] = value; updateMarksheetTable(); }
+
+        function updateMarksheetTable() {
+            let tbody = document.getElementById('marksheet-body');
+            tbody.innerHTML = "";
+            let grandTotal = 0; let maxTotal = 0;
+            subjects.forEach(sub => {
+                let obt = parseInt(sub.obt) || 0;
+                let max = parseInt(sub.max) || 100;
+                let min = parseInt(sub.min) || (max * 0.4);
+                if (sub.obt !== "") { grandTotal += obt; maxTotal += max; }
+                let result = (sub.obt !== "" && obt >= min) ? "<span style='color:green; font-weight:bold'>PASS</span>" : "<span style='color:red; font-weight:bold'>FAIL</span>";
+                if (sub.obt === "") result = "---";
+                tbody.innerHTML += `<tr><td>${sub.name}</td><td>${max}</td><td>${min}</td><td>${sub.obt}</td><td>${result}</td></tr>`;
+            });
+            document.getElementById('grandTotalDisplay').innerText = grandTotal;
+            document.getElementById('maxTotalDisplay').innerText = "/ " + maxTotal;
+        }
+
+        function toggleTemplate() {
+            let selected = document.getElementById('templateSelect').value;
+            document.querySelectorAll('.certificate-wrapper').forEach(el => el.classList.remove('show-cert', 'hidden'));
+            document.querySelectorAll('.certificate-wrapper').forEach(el => el.classList.add('hidden'));
+            document.getElementById('cert-' + selected).classList.remove('hidden');
+            document.getElementById('cert-' + selected).classList.add('show-cert');
+            if (selected === 'marksheet') {
+                document.getElementById('dynamic-subjects-area').classList.remove('hidden');
+                document.getElementById('fixed-skills-area').classList.add('hidden');
+            } else {
+                document.getElementById('dynamic-subjects-area').classList.add('hidden');
+                document.getElementById('fixed-skills-area').classList.remove('hidden');
+            }
+            updateAll();
+        }
+
+        function loadLogo(event) { document.querySelectorAll('.display-logo').forEach(img => img.src = URL.createObjectURL(event.target.files[0])); }
+        function loadSig(event) { document.querySelectorAll('.display-sig').forEach(img => img.src = URL.createObjectURL(event.target.files[0])); }
+        function loadSeal(event) { document.querySelectorAll('.display-seal').forEach(img => img.src = URL.createObjectURL(event.target.files[0])); }
+
+        function updateAll() {
+            let name = document.getElementById('inpName').value;
+            let id = document.getElementById('inpId').value;
+            let course = document.getElementById('inpCourse').value;
+            let dur = document.getElementById('inpDur').value;
+            let place = document.getElementById('inpPlace').value || "Chennai, India";
+            let date = document.getElementById('inpDate').value || new Date().toLocaleDateString();
+            let level = document.getElementById('inpGrade').value;
+            let sigName = document.getElementById('inpSigName').value;
+
+            document.querySelectorAll('.dName').forEach(el => el.innerText = name);
+            document.querySelectorAll('.dId').forEach(el => el.innerText = id);
+            document.querySelectorAll('.dCourse').forEach(el => el.innerText = course);
+            document.querySelectorAll('.dDur').forEach(el => el.innerText = dur);
+            document.querySelectorAll('.dDate').forEach(el => el.innerText = date);
+            document.querySelectorAll('.dPlace').forEach(el => el.innerText = place);
+            document.querySelectorAll('.dLevel').forEach(el => el.innerText = level);
+            document.querySelectorAll('.dSigName').forEach(el => el.innerText = sigName);
+
+            let s1 = parseInt(document.getElementById('s1').value) || 0;
+            let s2 = parseInt(document.getElementById('s2').value) || 0;
+            let s3 = parseInt(document.getElementById('s3').value) || 0;
+            let s4 = parseInt(document.getElementById('s4').value) || 0;
+
+            document.querySelectorAll('.valS1').forEach(el => el.innerText = s1);
+            document.querySelectorAll('.valS2').forEach(el => el.innerText = s2);
+            document.querySelectorAll('.valS3').forEach(el => el.innerText = s3);
+            document.querySelectorAll('.valS4').forEach(el => el.innerText = s4);
+            document.querySelectorAll('.dTotalLang').forEach(el => el.innerText = s1 + s2 + s3 + s4);
+        }
+
+        renderSubjectInputs();
+    </script>
+
+</body>
+
+</html>

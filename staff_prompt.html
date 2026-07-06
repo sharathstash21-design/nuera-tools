@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUERA | Staff JSON Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&family=Poppins:wght@600&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0f172a;
+        }
+    </style>
+</head>
+
+<body class="flex justify-center items-center min-h-screen p-4 text-slate-200">
+
+    <div class="bg-slate-800 p-8 rounded-2xl shadow-2xl w-full max-w-3xl border border-slate-700">
+
+        <div class="flex justify-between items-center mb-6 border-b border-slate-700 pb-4">
+            <div>
+                <h1 class="text-2xl font-bold text-blue-400">⚡ JSON Data Generator</h1>
+                <p class="text-xs text-slate-400">For NUERA ERP Import System</p>
+            </div>
+            <div class="flex bg-slate-900 p-1 rounded-lg">
+                <button onclick="setAI('chatgpt')" id="btn-chatgpt"
+                    class="px-4 py-1.5 rounded text-xs font-bold transition bg-blue-600 text-white">ChatGPT</button>
+                <button onclick="setAI('gemini')" id="btn-gemini"
+                    class="px-4 py-1.5 rounded text-xs font-bold transition text-slate-500 hover:text-white">Gemini</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 mb-6">
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase">Staff Name</label>
+                    <input id="name"
+                        class="w-full bg-slate-900 border border-slate-600 p-2 rounded text-white focus:border-blue-500 outline-none"
+                        placeholder="Priya">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase">Role</label>
+                    <input id="role"
+                        class="w-full bg-slate-900 border border-slate-600 p-2 rounded text-white focus:border-blue-500 outline-none"
+                        placeholder="Receptionist">
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase">Plan Duration</label>
+                    <select id="duration" class="w-full bg-slate-900 border border-slate-600 p-2 rounded text-white">
+                        <option value="1 Week">1 Week (Testing)</option>
+                        <option value="1 Month">1 Month (Standard)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-500 uppercase">Tasks Per Day</label>
+                    <select id="density" class="w-full bg-slate-900 border border-slate-600 p-2 rounded text-white">
+                        <option value="detailed">Detailed (5-8 Tasks - More Ticks)</option>
+                        <option value="simple">Simple (2-3 Tasks)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-6">
+            <label class="text-xs font-bold text-slate-500 uppercase">Focus Area</label>
+            <textarea id="focus"
+                class="w-full bg-slate-900 border border-slate-600 p-3 rounded h-20 text-white focus:border-blue-500 outline-none"
+                placeholder="e.g. Needs to learn Tally, improve Email writing..."></textarea>
+        </div>
+
+        <button onclick="generate()"
+            class="w-full bg-green-600 text-white font-bold py-3 rounded-xl hover:bg-green-500 transition shadow-lg shadow-green-900/20 font-mono">
+            { GENERATE_JSON_PROMPT }
+        </button>
+
+        <div class="mt-6 bg-slate-900 p-4 rounded-xl border border-slate-700 relative">
+            <label class="text-[10px] font-bold text-slate-500 uppercase mb-2 block">System Prompt Output</label>
+            <textarea id="output"
+                class="w-full bg-slate-950 text-[11px] font-mono text-green-400 h-40 border border-slate-800 rounded p-3 resize-none focus:outline-none"
+                readonly></textarea>
+            <button onclick="copyToClipboard()"
+                class="absolute top-4 right-4 bg-slate-700 border border-slate-600 px-3 py-1 rounded text-xs font-bold hover:bg-slate-600 text-white">
+                Copy
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentAI = 'chatgpt';
+
+        function setAI(ai) {
+            currentAI = ai;
+            const btnC = document.getElementById('btn-chatgpt');
+            const btnG = document.getElementById('btn-gemini');
+
+            if (ai === 'chatgpt') {
+                btnC.className = "px-4 py-1.5 rounded text-xs font-bold transition bg-blue-600 text-white";
+                btnG.className = "px-4 py-1.5 rounded text-xs font-bold transition text-slate-500 hover:text-white";
+            } else {
+                btnG.className = "px-4 py-1.5 rounded text-xs font-bold transition bg-blue-600 text-white";
+                btnC.className = "px-4 py-1.5 rounded text-xs font-bold transition text-slate-500 hover:text-white";
+            }
+        }
+
+        function generate() {
+            const role = document.getElementById('role').value || "Staff";
+            const name = document.getElementById('name').value || "User";
+            const dur = document.getElementById('duration').value;
+            const density = document.getElementById('density').value;
+            const focus = document.getElementById('focus').value || "General Work";
+
+            const densityInstruction = density === "detailed"
+                ? "Generate 5-8 granular micro-tasks per day."
+                : "Generate 2-3 high-level tasks per day.";
+
+            // THE JSON PROMPT
+            const prompt = `Act as a Senior System Architect & HR Planner.
+I need a structured JSON dataset for a **"${dur}" Work Plan**.
+
+**Context:**
+- Name: ${name}
+- Role: ${role}
+- Focus: ${focus}
+
+**OUTPUT REQUIREMENT:**
+Provide ONLY a valid JSON Array. Do not write any introduction, explanation, or markdown code blocks (like \`\`\`json). Just the raw string.
+
+**JSON Structure Rules:**
+1. The root must be an Array \`[]\`.
+2. Inside, create objects for every task of every day.
+3. ${densityInstruction}
+4. Use strictly these keys:
+   - "day": (Number, e.g., 1)
+   - "category": (String, either "Routine" or "Learning")
+   - "task": (String, specific actionable instruction)
+   - "resources": (String, YouTube keywords or "None" if purely routine)
+
+**Example Format:**
+[
+  {"day": 1, "category": "Routine", "task": "Check info@nuera.space email", "resources": "None"},
+  {"day": 1, "category": "Learning", "task": "Watch video on Email Etiquette", "resources": "Search: Professional Email Writing 2026"}
+]
+
+**Constraint:**
+Ensure the JSON is valid and minified (no line breaks inside strings).`;
+
+            document.getElementById('output').value = prompt;
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById("output");
+            copyText.select();
+            navigator.clipboard.writeText(copyText.value);
+            alert("✅ Prompt Copied! \n\n1. Paste into " + (currentAI === 'chatgpt' ? "ChatGPT" : "Gemini") + ".\n2. Copy the JSON result.\n3. Paste it into your App Script Tool.");
+        }
+    </script>
+</body>
+
+</html>

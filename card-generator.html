@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Visiting Card Creator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #111827;
+            background-image: radial-gradient(#4b5563 0.5px, transparent 0.5px);
+            background-size: 20px 20px;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 0.375rem; }
+        #creatorForm::-webkit-scrollbar { width: 8px; }
+        #creatorForm::-webkit-scrollbar-track { background: #1f2937; }
+        #creatorForm::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        #creatorForm::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        .hidden { display: none; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .shake-error {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 md:p-8">
+
+    <!-- Password Modal (Shown on Load) -->
+    <div id="passwordModal" class="w-full max-w-sm">
+        <div class="bg-gray-800 rounded-2xl shadow-2xl p-8">
+            <h2 class="text-2xl font-bold text-white text-center mb-6">Enter Password</h2>
+            <form id="passwordForm">
+                <input type="password" id="passwordInput" placeholder="••••••••" class="w-full text-center px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm text-lg">
+                <button type="submit" class="w-full mt-4 bg-purple-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-purple-700 active:scale-95 transition-all duration-200 text-lg">
+                    Unlock
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Main Creator Interface (Initially Hidden) -->
+    <div id="creator-container" class="hidden w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Left Side: Creator Form -->
+        <div class="w-full bg-gray-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <div id="preview-header" class="p-6 text-white text-center transition-all duration-300 flex-shrink-0">
+                <h2 class="text-2xl font-bold">Digital Card Creator</h2>
+            </div>
+
+            <form id="creatorForm" class="p-4 md:p-6 bg-gray-900 overflow-y-auto">
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-white pb-2 mb-4 border-b border-gray-700">Bulk Data Import</h3>
+                        <div class="space-y-2">
+                            <textarea id="bulkData" placeholder="Paste your card data here..." class="w-full h-32 p-2 bg-gray-700 text-white rounded-md border border-gray-600 focus:ring-2 focus:ring-purple-500 outline-none resize-none"></textarea>
+                            <button type="button" id="parseBtn" class="w-full bg-green-600 text-white font-bold py-2 px-4 rounded-xl hover:bg-green-700 active:scale-95 transition-all duration-200">Parse & Fill Form</button>
+                        </div>
+                    </div>
+                     <div>
+                        <h3 class="text-lg font-semibold text-white pb-2 mb-4 border-b border-gray-700">Custom Theme</h3>
+                         <div class="space-y-4">
+                            <div class="flex items-center justify-around p-2 bg-gray-800 rounded-lg">
+                                 <div>
+                                     <label for="gradientStart" class="block text-center text-sm font-semibold text-gray-400 mb-1">Gradient Start / Accent</label>
+                                     <input type="color" id="gradientStart" class="w-20 h-10 p-0 border-none rounded-md cursor-pointer bg-gray-700">
+                                 </div>
+                                 <div class="text-gray-600 text-2xl font-light">→</div>
+                                 <div>
+                                     <label for="gradientEnd" class="block text-center text-sm font-semibold text-gray-400 mb-1">Gradient End</label>
+                                     <input type="color" id="gradientEnd" class="w-20 h-10 p-0 border-none rounded-md cursor-pointer bg-gray-700">
+                                 </div>
+                            </div>
+                            <div class="p-2 bg-gray-800 rounded-lg">
+                                 <label for="cardBackgroundColor" class="block text-sm font-semibold text-gray-400 mb-1">Page Background</label>
+                                 <input type="color" id="cardBackgroundColor" class="w-full h-10 p-0 border-none rounded-md cursor-pointer bg-gray-700">
+                            </div>
+                            <div class="p-2 bg-gray-800 rounded-lg">
+                                 <label for="contentBackgroundColor" class="block text-sm font-semibold text-gray-400 mb-1">Content Background</label>
+                                 <input type="color" id="contentBackgroundColor" class="w-full h-10 p-0 border-none rounded-md cursor-pointer bg-gray-700">
+                            </div>
+                             <div class="p-2 bg-gray-800 rounded-lg">
+                                 <label for="contentTextColor" class="block text-sm font-semibold text-gray-400 mb-1">Content Text Color</label>
+                                 <input type="color" id="contentTextColor" class="w-full h-10 p-0 border-none rounded-md cursor-pointer bg-gray-700">
+                            </div>
+                         </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-white pb-2 mb-4 border-b border-gray-700">Basic Info</h3>
+                        <div class="space-y-3">
+                            <input type="text" id="fullName" placeholder="Full Name" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <input type="text" id="jobTitle" placeholder="Title, Organization" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <input type="url" id="photo" placeholder="Profile Photo URL" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-white pb-2 mb-4 border-b border-gray-700">Contact Details</h3>
+                         <div class="space-y-3">
+                            <input type="tel" id="phone" placeholder="Phone" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <input type="email" id="email" placeholder="Email" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <input type="url" id="website" placeholder="Website" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <textarea id="address" placeholder="Address" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm" rows="2"></textarea>
+                            <input type="url" id="mapsUrl" placeholder="Google Maps URL (Optional)" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-semibold text-white pb-2 mb-4 border-b border-gray-700">Social Profiles</h3>
+                        <div class="space-y-3">
+                            <input type="url" id="linkedin" placeholder="LinkedIn URL" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <input type="text" id="whatsapp" placeholder="WhatsApp Number" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <input type="url" id="instagram" placeholder="Instagram URL" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <input type="url" id="facebook" placeholder="Facebook URL" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                            <input type="url" id="youtube" placeholder="YouTube URL" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-semibold text-white pb-2 mb-4 border-b border-gray-700">Security</h3>
+                        <div class="space-y-3">
+                           <input type="password" id="password" placeholder="Set a New Password" class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none text-white shadow-sm">
+                        </div>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="p-6 bg-gray-800 flex space-x-4 flex-shrink-0">
+                 <button id="clearBtn" class="w-1/3 bg-gray-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-gray-700 active:scale-95 transition-all duration-200 flex items-center justify-center text-lg">
+                    Clear
+                </button>
+                <button id="generateBtn" class="w-2/3 bg-purple-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-purple-700 active:scale-95 transition-all duration-200 flex items-center justify-center text-lg">
+                    <svg class="w-6 h-6 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"></path></svg>
+                    Generate & Download
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Side: Live Preview -->
+        <div class="w-full flex items-center justify-center">
+             <div id="preview-card-container" class="w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden transform scale-90 lg:scale-100">
+                <div id="preview-header-card" class="p-8 text-white relative">
+                    <div class="absolute inset-0 bg-black opacity-10"></div>
+                    <div class="flex flex-col items-center relative z-10">
+                        <div class="relative">
+                            <div id="preview-profile-container"></div>
+                            <div class="absolute inset-0 rounded-full border-4 border-transparent ring-4 ring-white/20 animate-pulse"></div>
+                        </div>
+                        <h1 id="preview-fullName" class="text-3xl font-bold mt-4 text-center"></h1>
+                        <p id="preview-jobTitle" class="text-lg font-light text-center text-white/75"></p>
+                    </div>
+                </div>
+                <div id="preview-content-body" class="p-6 space-y-2"></div>
+                <div id="preview-social-container" class="px-6 py-4">
+                    <div id="preview-social-links" class="flex justify-around"></div>
+                </div>
+                <div id="preview-footer" class="p-6 flex space-x-4">
+                    <button id="preview-saveBtn" class="w-full text-white font-bold py-3 px-4 rounded-xl">Save Contact</button>
+                    <button id="preview-shareBtn" class="w-full font-bold py-3 px-4 rounded-xl">Share Card</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const creatorDataKey = 'digitalCardCreatorData_v9';
+
+            const defaultData = {
+                password: '1234',
+                gradientStart: '#4f46e5',
+                gradientEnd: '#a855f7',
+                cardBackgroundColor: '#f3f4f6',
+                contentBackgroundColor: '#ffffff',
+                contentTextColor: '#1f2937',
+                fullName: 'J. Sharath Kumar',
+                jobTitle: 'Consultant, NUERA',
+                photo: '',
+                phone: '+919944152130',
+                email: 'nueradigi@gmail.com',
+                website: 'https://www.nuera.space',
+                address: '97/53 - Muniyappan Kovil St, Kitchipalayam, Salem - 636015',
+                mapsUrl: 'https://share.google/27gTzpyiihXdEGiQy',
+                linkedin: 'https://www.linkedin.com/company/nuera-glob/',
+                whatsapp: '919944152130',
+                instagram: 'https://www.instagram.com/nuera.space/',
+                facebook: 'https://www.facebook.com/nuera.space/',
+                youtube: 'https://www.youtube.com/channel/UCfBAs8b4WNa3cfHonBmYBGQ',
+            };
+            
+            const formFields = {};
+            const previewFields = {};
+            const allFieldKeys = Object.keys(defaultData);
+
+            allFieldKeys.forEach(key => {
+                const element = document.getElementById(key);
+                if (element) formFields[key] = element;
+                const previewElement = document.getElementById(`preview-${key}`);
+                if (previewElement) previewFields[key] = previewElement;
+            });
+
+            const creatorContainer = document.getElementById('creator-container');
+            const passwordModal = document.getElementById('passwordModal');
+            const passwordForm = document.getElementById('passwordForm');
+            const passwordInput = document.getElementById('passwordInput');
+            
+            const previewHeaderCard = document.getElementById('preview-header-card');
+            const previewContentBody = document.getElementById('preview-content-body');
+            const previewSocialContainer = document.getElementById('preview-social-container');
+            const previewSocialLinks = document.getElementById('preview-social-links');
+            const previewFooter = document.getElementById('preview-footer');
+            const previewSaveBtn = document.getElementById('preview-saveBtn');
+            const previewShareBtn = document.getElementById('preview-shareBtn');
+            const previewProfileContainer = document.getElementById('preview-profile-container');
+            
+            formFields.form = document.getElementById('creatorForm');
+            const previewHeader = document.getElementById('preview-header');
+            const generateBtn = document.getElementById('generateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const parseBtn = document.getElementById('parseBtn');
+            const bulkDataEl = document.getElementById('bulkData');
+
+            const saveData = (data) => {
+                localStorage.setItem(creatorDataKey, JSON.stringify(data));
+            };
+
+            const loadData = () => {
+                const savedData = localStorage.getItem(creatorDataKey);
+                return savedData ? { ...defaultData, ...JSON.parse(savedData) } : defaultData;
+            };
+            
+            const populateForm = (data) => {
+                for (const key in data) {
+                    if (formFields[key]) {
+                        formFields[key].value = data[key];
+                    }
+                }
+                formFields.password.value = ''; // Always clear password for security
+            };
+
+            const updatePreview = () => {
+                const data = {};
+                allFieldKeys.forEach(key => data[key] = formFields[key]?.value || defaultData[key]);
+                
+                const accentColor = data.gradientStart;
+
+                previewHeader.style.background = `linear-gradient(135deg, ${data.gradientStart} 0%, ${data.gradientEnd} 100%)`;
+                previewHeaderCard.style.background = `linear-gradient(135deg, ${data.gradientStart} 0%, ${data.gradientEnd} 100%)`;
+                previewContentBody.parentElement.style.backgroundColor = data.contentBackgroundColor;
+                previewSaveBtn.style.backgroundColor = accentColor;
+                previewShareBtn.style.backgroundColor = '#e5e7eb';
+                previewShareBtn.style.color = accentColor;
+
+                const isLight = (hex) => {
+                    if(!hex) return true;
+                    const rgb = parseInt(hex.slice(1), 16);
+                    const r = (rgb >> 16) & 0xff;
+                    const g = (rgb >> 8) & 0xff;
+                    const b = (rgb >> 0) & 0xff;
+                    const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    return luma > 128;
+                };
+
+                const footerBg = isLight(data.contentBackgroundColor) ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.05)';
+                previewFooter.style.backgroundColor = footerBg;
+
+                previewFields.fullName.textContent = data.fullName;
+                previewFields.jobTitle.textContent = data.jobTitle;
+
+                const nameParts = (data.fullName || '').split(' ');
+                const initials = (nameParts.length > 1 ? nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0) : nameParts[0].charAt(0) || '').toUpperCase();
+                previewProfileContainer.innerHTML = data.photo
+                    ? `<img class="w-32 h-32 rounded-full border-4 border-white/50 shadow-lg object-cover bg-white p-1" src="${data.photo}" alt="Profile Picture" onerror="this.src='https://placehold.co/128x128/FFFFFF/${accentColor.substring(1)}?text=${initials}'">`
+                    : `<div class="w-32 h-32 rounded-full border-4 border-white/50 shadow-lg bg-white flex items-center justify-center text-5xl font-bold" style="color: ${accentColor};">${initials}</div>`;
+                
+                const getHostname = (url) => { try { return new URL(url).hostname.replace('www.',''); } catch(e) { return url; } };
+                
+                const contactItems = [
+                    { key: 'phone', href: `tel:${data.phone}`, text: data.phone, icon: `<svg style="color:${accentColor}" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.02.74-.25 1.02l-2.2 2.2z"/></svg>`},
+                    { key: 'email', href: `mailto:${data.email}`, text: data.email, icon: `<svg style="color:${accentColor}" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg>`},
+                    { key: 'website', href: data.website, text: getHostname(data.website), icon: `<svg style="color:${accentColor}" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1h-2v-2h2c.55 0 1-.45 1-1V7h1c.9 0 1.64-.59 1.9-1.39.54.63.88 1.44.9 2.39.02.95-.24 1.84-.71 2.54.47.7.73 1.59.71 2.54-.02.95-.36 1.76-.9 2.39z"/></svg>`},
+                    { key: 'address', href: data.mapsUrl || `https://maps.google.com/?q=${encodeURIComponent(data.address)}`, text: data.address, icon: `<svg style="color:${accentColor}" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`},
+                ];
+
+                const linkBgColor = isLight(data.contentBackgroundColor) ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.1)';
+
+                previewContentBody.innerHTML = contactItems.filter(item => data[item.key])
+                    .map(item => `
+                        <a href="${item.href}" target="_blank" class="flex items-center p-3 rounded-xl contact-link" style="background-color: ${linkBgColor}">
+                            <div style="background-color:${accentColor}20" class="w-10 h-10 flex items-center justify-center rounded-lg flex-shrink-0">${item.icon}</div>
+                            <span class="ml-4 font-medium" style="color: ${data.contentTextColor};">${item.text}</span>
+                        </a>
+                    `).join('');
+
+                const socialItems = [
+                    { key: 'linkedin', href: data.linkedin, icon: `<svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>LinkedIn</title><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>`},
+                    { key: 'whatsapp', href: `https://wa.me/${(data.whatsapp || '').replace(/\\D/g, '')}?text=Hi`, icon: `<svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>WhatsApp</title><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.204-1.634a11.86 11.86 0 005.79 1.463h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>`},
+                    { key: 'instagram', href: data.instagram, icon: `<svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Instagram</title><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.162 6.162 6.162 6.162-2.759 6.162-6.162-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4s1.791-4 4-4 4 1.79 4 4-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.441 1.441 1.441 1.441-.645 1.441-1.441-.645-1.44-1.441-1.44z"/></svg>`},
+                    { key: 'facebook', href: data.facebook, icon: `<svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Facebook</title><path d="M22.675 0h-21.35C.59 0 0 .59 0 1.325v21.351C0 23.41.59 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.735 0 1.325-.59 1.325-1.325V1.325C24 .59 23.41 0 22.675 0z"/></svg>`},
+                    { key: 'youtube', href: data.youtube, icon: `<svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>YouTube</title><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`},
+                ];
+
+                previewSocialLinks.innerHTML = socialItems.filter(item => data[item.key])
+                    .map(item => `<a href="${item.href}" target="_blank" class="social-icon ${item.key} text-gray-400 p-2">${item.icon}</a>`).join('');
+                
+                previewSocialContainer.style.display = previewSocialLinks.innerHTML.trim() ? '' : 'none';
+            };
+
+            const generateFinalCardHTML = () => {
+                const data = {};
+                allFieldKeys.forEach(key => data[key] = formFields[key]?.value || defaultData[key]);
+                
+                const accentColor = data.gradientStart;
+
+                const escapeForTemplateLiteral = (str) => {
+                    if (!str) return '';
+                    return str.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+                };
+                
+                const vCardData = (() => {
+                    const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+                    const nameParts = (data.fullName || '').split(' ');
+                    const lastName = nameParts.pop() || '';
+                    const firstName = nameParts.join(' ') || '';
+                    const [title, org] = (data.jobTitle || '').split(',').map(s => s.trim());
+                    lines.push(`N:${escapeForTemplateLiteral(lastName)};${escapeForTemplateLiteral(firstName)};;;`);
+                    lines.push(`FN:${escapeForTemplateLiteral(data.fullName)}`);
+                    if(title) lines.push(`TITLE:${escapeForTemplateLiteral(title)}`);
+                    if(org) lines.push(`ORG:${escapeForTemplateLiteral(org)}`);
+                    if(data.photo) lines.push(`PHOTO;VALUE=URL:${escapeForTemplateLiteral(data.photo)}`);
+                    if(data.phone) lines.push(`TEL;TYPE=CELL,VOICE:${escapeForTemplateLiteral(data.phone)}`);
+                    if(data.email) lines.push(`EMAIL:${escapeForTemplateLiteral(data.email)}`);
+                    if(data.website) lines.push(`URL:${escapeForTemplateLiteral(data.website)}`);
+                    if(data.address) lines.push(`ADR;TYPE=WORK:;;${escapeForTemplateLiteral(data.address.replace(/\n/g, '\\n'))}`);
+                    if(data.linkedin) lines.push(`X-SOCIALPROFILE;type=linkedin:${escapeForTemplateLiteral(data.linkedin)}`);
+                    if(data.facebook) lines.push(`X-SOCIALPROFILE;type=facebook:${escapeForTemplateLiteral(data.facebook)}`);
+                    if(data.instagram) lines.push(`X-SOCIALPROFILE;type=instagram:${escapeForTemplateLiteral(data.instagram)}`);
+                    if(data.youtube) lines.push(`X-SOCIALPROFILE;type=youtube:${escapeForTemplateLiteral(data.youtube)}`);
+                    lines.push('END:VCARD');
+                    return lines.join('\\n');
+                })();
+                
+                const nameParts = (data.fullName || '').split(' ');
+                const initials = (nameParts.length > 1 ? nameParts[0].charAt(0) + nameParts[nameParts.length - 1].charAt(0) : nameParts[0].charAt(0) || '').toUpperCase();
+                
+                const profileHTML = data.photo 
+                    ? `<img class="w-32 h-32 rounded-full border-4 border-white/50 shadow-lg object-cover bg-white p-1" src="${data.photo}" alt="Profile Picture" onerror="this.src='https://placehold.co/128x128/FFFFFF/${accentColor.substring(1)}?text=${initials}'">`
+                    : `<div class="w-32 h-32 rounded-full border-4 border-white/50 shadow-lg bg-white flex items-center justify-center text-5xl font-bold" style="color: ${accentColor};">${initials}</div>`;
+                
+                const addressLink = data.mapsUrl || `https://maps.google.com/?q=${encodeURIComponent(data.address)}`;
+
+                const getHostname = (url) => {
+                    try { return new URL(url).hostname.replace('www.',''); } catch(e) { return url; }
+                }
+                
+                const isColorLight = (hex) => {
+                    if(!hex) return true;
+                    const color = (hex.charAt(0) === '#') ? hex.substring(1, 7) : hex;
+                    const r = parseInt(color.substring(0, 2), 16);
+                    const g = parseInt(color.substring(2, 4), 16);
+                    const b = parseInt(color.substring(4, 6), 16);
+                    const luminance = (0.299 * r + 0.587 * g + 0.114 * b);
+                    return luminance > 186;
+                };
+
+                const linkBgColor = isColorLight(data.contentBackgroundColor) ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.1)';
+                const linkHoverBgColor = isColorLight(data.contentBackgroundColor) ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.2)';
+                const footerBgColor = isColorLight(data.contentBackgroundColor) ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.05)';
+
+                const socialLinksHTML = `
+                    ${data.linkedin ? `<a href="${data.linkedin}" target="_blank" class="social-icon linkedin text-gray-400 p-2"><svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>LinkedIn</title><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg></a>` : ''}
+                    ${data.whatsapp ? `<a href="https://wa.me/${data.whatsapp.replace(/\\D/g, '')}?text=Hi" target="_blank" class="social-icon whatsapp text-gray-400 p-2"><svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>WhatsApp</title><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.204-1.634a11.86 11.86 0 005.79 1.463h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>` : ''}
+                    ${data.instagram ? `<a href="${data.instagram}" target="_blank" class="social-icon instagram text-gray-400 p-2"><svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Instagram</title><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.162 6.162 6.162 6.162-2.759 6.162-6.162-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4s1.791-4 4-4 4 1.79 4 4-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.441 1.441 1.441 1.441-.645 1.441-1.441-.645-1.44-1.441-1.44z"/></svg></a>` : ''}
+                    ${data.facebook ? `<a href="${data.facebook}" target="_blank" class="social-icon facebook text-gray-400 p-2"><svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Facebook</title><path d="M22.675 0h-21.35C.59 0 0 .59 0 1.325v21.351C0 23.41.59 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.735 0 1.325-.59 1.325-1.325V1.325C24 .59 23.41 0 22.675 0z"/></svg></a>` : ''}
+                    ${data.youtube ? `<a href="${data.youtube}" target="_blank" class="social-icon youtube text-gray-400 p-2"><svg class="w-7 h-7" role="img" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>YouTube</title><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>` : ''}
+                `;
+
+                return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeForTemplateLiteral(data.fullName)} - Digital Visiting Card</title>
+    <script src="https://cdn.tailwindcss.com"><\/script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-image: radial-gradient(rgba(0,0,0,0.1) 0.5px, transparent 0.5px); background-size: 15px 15px; background-color: ${data.cardBackgroundColor}; }
+        .card-gradient { background: linear-gradient(135deg, ${data.gradientStart} 0%, ${data.gradientEnd} 100%); }
+        .contact-link { background-color: ${linkBgColor}; transition: background-color 0.2s ease; }
+        .contact-link:hover { background-color: ${linkHoverBgColor}; }
+        .social-icon { transition: transform 0.2s ease, color 0.2s ease; }
+        .social-icon:hover { transform: scale(1.15); }
+        .social-icon.linkedin > svg:hover { color: #0a66c2; } .social-icon.whatsapp > svg:hover { color: #25d366; } .social-icon.instagram > svg:hover { color: #e1306c; } .social-icon.facebook > svg:hover { color: #1877f2; } .social-icon.youtube > svg:hover { color: #ff0000; }
+        .modal { transition: opacity 0.3s ease, visibility 0.3s ease; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <div class="w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden" style="background-color: ${data.contentBackgroundColor};">
+        <div class="card-gradient p-8 text-white relative">
+            <div class="absolute inset-0 bg-black opacity-10"></div>
+            <div class="flex flex-col items-center relative z-10">
+                <div class="relative">${profileHTML}<div class="absolute inset-0 rounded-full border-4 border-transparent ring-4 ring-white/20 animate-pulse"></div></div>
+                <h1 class="text-3xl font-bold mt-4 text-center">${data.fullName}</h1>
+                <p class="text-lg font-light text-center text-white/75">${data.jobTitle}</p>
+            </div>
+        </div>
+        <div class="p-6 space-y-2">
+            ${data.phone ? `<a href="tel:${data.phone}" class="flex items-center p-3 rounded-xl contact-link"><div style="background-color:${accentColor}20" class="w-10 h-10 flex items-center justify-center rounded-lg"><svg style="color:${accentColor}" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.02.74-.25 1.02l-2.2 2.2z"/></svg></div><span class="ml-4 font-medium" style="color: ${data.contentTextColor};">${data.phone}</span></a>` : ''}
+            ${data.email ? `<a href="mailto:${data.email}" class="flex items-center p-3 rounded-xl contact-link"><div style="background-color:${accentColor}20" class="w-10 h-10 flex items-center justify-center rounded-lg"><svg style="color:${accentColor}" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg></div><span class="ml-4 font-medium" style="color: ${data.contentTextColor};">${data.email}</span></a>` : ''}
+            ${data.website ? `<a href="${data.website}" target="_blank" class="flex items-center p-3 rounded-xl contact-link"><div style="background-color:${accentColor}20" class="w-10 h-10 flex items-center justify-center rounded-lg"><svg style="color:${accentColor}" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1h-2v-2h2c.55 0 1-.45 1-1V7h1c.9 0 1.64-.59 1.9-1.39.54.63.88 1.44.9 2.39.02.95-.24 1.84-.71 2.54.47.7.73 1.59.71 2.54-.02.95-.36 1.76-.9 2.39z"/></svg></div><span class="ml-4 font-medium" style="color: ${data.contentTextColor};">${getHostname(data.website)}</span></a>` : ''}
+            ${data.address ? `<a href="${addressLink}" target="_blank" class="flex items-start p-3 rounded-xl contact-link"><div style="background-color:${accentColor}20" class="w-10 h-10 flex items-center justify-center rounded-lg flex-shrink-0"><svg style="color:${accentColor}" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div><span class="ml-4 font-medium" style="color: ${data.contentTextColor};">${data.address}</span></a>` : ''}
+        </div>
+        <div class="px-6 py-4"><div class="flex justify-around">
+            ${socialLinksHTML}
+        </div></div>
+        <div class="p-6 flex space-x-4" style="background-color: ${footerBgColor}">
+            <button id="saveContactBtn" class="w-full text-white font-bold py-3 px-4 rounded-xl active:scale-95" style="background-color:${accentColor};">Save Contact</button>
+            <button id="shareBtn" class="w-full font-bold py-3 px-4 rounded-xl" style="background-color: #e5e7eb; color: ${accentColor};">Share Card</button>
+        </div>
+    </div>
+    <div id="qrModal" class="modal fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 invisible opacity-0">
+        <div class="bg-white rounded-2xl shadow-xl p-8 text-center max-w-sm w-full relative">
+            <button id="closeQrModalBtn" class="absolute top-4 right-4 text-gray-400">&times;</button>
+            <h3 class="text-xl font-semibold text-gray-800 mb-2">Scan to Save Contact</h3>
+            <div id="qrcode" class="flex justify-center p-4 bg-white rounded-lg"></div>
+        </div>
+    </div>
+    <script>
+        const vCardData = \`${vCardData}\`;
+        document.getElementById('saveContactBtn').addEventListener('click', () => {
+            const blob = new Blob([vCardData.replace(/\\\\n/g, '\\r\\n')], { type: 'text/vcard;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = '${(data.fullName || 'contact').replace(/[^a-z0-9]/gi, '_')}.vcf';
+            link.click();
+        });
+        const shareBtn = document.getElementById('shareBtn');
+        const qrModal = document.getElementById('qrModal');
+        shareBtn.addEventListener('click', () => {
+            document.getElementById('qrcode').innerHTML = '';
+            new QRCode(document.getElementById('qrcode'), { text: vCardData, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.H });
+            qrModal.classList.remove('invisible', 'opacity-0');
+        });
+        document.getElementById('closeQrModalBtn').addEventListener('click', () => qrModal.classList.add('invisible', 'opacity-0'));
+    <\/script>
+</body>
+</html>`;
+            };
+
+            const handleFormInput = () => {
+                const currentData = loadData();
+                const newData = {};
+                allFieldKeys.forEach(key => {
+                    if (formFields[key]) {
+                        newData[key] = formFields[key].value;
+                    } else {
+                        newData[key] = currentData[key];
+                    }
+                });
+                
+                if(formFields.password.value) {
+                    newData.password = formFields.password.value;
+                } else {
+                    newData.password = currentData.password;
+                }
+
+                saveData(newData);
+                updatePreview();
+            };
+            
+            allFieldKeys.forEach(key => {
+                if(formFields[key]) {
+                    formFields[key].addEventListener('input', handleFormInput);
+                }
+            });
+            formFields.password.addEventListener('input', handleFormInput);
+            
+            parseBtn.addEventListener('click', () => {
+                const text = bulkDataEl.value;
+                const lines = text.split('\n');
+                let designation = '';
+                let company = '';
+                
+                const keyMap = {
+                    'full name': 'fullName', 'designation': 'designation', 'company': 'company', 'phone': 'phone',
+                    'email': 'email', 'website': 'website', 'address': 'address', 'maps link': 'mapsUrl',
+                    'linkedin': 'linkedin', 'whatsapp': 'whatsapp', 'instagram': 'instagram', 'facebook': 'facebook', 'youtube': 'youtube',
+                };
+                
+                lines.forEach(line => {
+                    const parts = line.split(':');
+                    if (parts.length < 2) return;
+                    const key = parts[0].trim().toLowerCase();
+                    const value = parts.slice(1).join(':').trim();
+                    const fieldId = keyMap[key];
+                    if (fieldId === 'designation') designation = value;
+                    else if (fieldId === 'company') company = value;
+                    else if (formFields[fieldId]) formFields[fieldId].value = value;
+                });
+
+                if (designation || company) formFields.jobTitle.value = [designation, company].filter(Boolean).join(', ');
+                handleFormInput();
+                bulkDataEl.value = '';
+            });
+
+            generateBtn.addEventListener('click', () => {
+                handleFormInput();
+                generateBtn.innerHTML = `Generating...`;
+                const finalHTML = generateFinalCardHTML();
+                const blob = new Blob([finalHTML], { type: 'text/html' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'digital-visiting-card.html';
+                link.click();
+                setTimeout(() => {
+                   generateBtn.innerHTML = `<svg class="w-6 h-6 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"></path></svg> Generate & Download`;
+                }, 1500);
+            });
+            
+            clearBtn.addEventListener('click', () => {
+                if (confirm("Are you sure you want to clear all data? This cannot be undone.")) {
+                    localStorage.removeItem(creatorDataKey);
+                    populateForm(defaultData);
+                    updatePreview();
+                }
+            });
+
+            // Password Protection Logic
+            passwordForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const savedData = loadData();
+                if (passwordInput.value === savedData.password) {
+                    passwordModal.classList.add('hidden');
+                    creatorContainer.classList.remove('hidden');
+                    const initialData = loadData();
+                    populateForm(initialData);
+                    updatePreview();
+                } else {
+                    passwordInput.classList.add('shake-error', 'border-red-500');
+                    setTimeout(() => passwordInput.classList.remove('shake-error', 'border-red-500'), 400);
+                }
+            });
+
+            // Initial focus
+            passwordInput.focus();
+        });
+    </script>
+</body>
+</html>
+

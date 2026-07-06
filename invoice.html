@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUERA | Invoice Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #e5e7eb;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+        }
+
+        #preview-pane {
+            aspect-ratio: 1 / 1.414;
+            font-family: 'Orbitron', sans-serif;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .bank-details {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            color: #475569;
+        }
+
+        .amount-words {
+            font-family: 'Poppins', sans-serif;
+            font-style: italic;
+            color: #64748b;
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden flex flex-col h-[90vh]">
+            <div class="p-6 border-b bg-slate-50">
+                <h2 class="text-2xl font-bold text-slate-800">NUERA Invoice</h2>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-grow space-y-6">
+                <div class="p-4 border rounded-xl bg-slate-50">
+                    <h3 class="font-bold text-slate-700 mb-3">Settings</h3>
+                    <div id="settingsLockView" class="flex gap-2">
+                        <input id="settingsPassword" type="password" placeholder="Password" class="form-input w-40">
+                        <button id="unlockSettingsBtn"
+                            class="bg-blue-600 text-white px-4 py-2 rounded font-bold">Unlock</button>
+                    </div>
+                    <div id="settingsContent" class="hidden space-y-3 mt-3">
+                        <label class="text-xs font-bold text-slate-500">Theme Color</label>
+                        <input id="themeColor" type="color" class="w-full h-10 p-1 rounded cursor-pointer">
+                        <input id="googleSheetUrl" type="text" placeholder="Google Sheet URL" class="form-input">
+                        <input id="yourCompany" type="text" placeholder="Your Company" class="form-input">
+                        <div class="grid grid-cols-2 gap-3">
+                            <input id="yourName" type="text" placeholder="Your Name" class="form-input">
+                            <input id="yourPhone" type="text" placeholder="Your Phone" class="form-input">
+                        </div>
+                        <textarea id="yourAddress" placeholder="Your Address" class="form-input" rows="2"></textarea>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input id="yourEmail" type="text" placeholder="Email" class="form-input">
+                            <input id="yourWebsite" type="text" placeholder="Website" class="form-input">
+                        </div>
+                        <input id="logoUrl" type="text" placeholder="Logo URL" class="form-input">
+                        <input id="paymentLink" type="text" placeholder="UPI Link" class="form-input">
+
+                        <div class="grid grid-cols-3 gap-2 text-sm">
+                            <input id="linkedin" placeholder="LinkedIn" class="form-input">
+                            <input id="instagram" placeholder="Instagram" class="form-input">
+                            <input id="facebook" placeholder="Facebook" class="form-input">
+                            <input id="youtube" placeholder="YouTube" class="form-input">
+                            <input id="whatsapp" placeholder="WhatsApp" class="form-input">
+                            <input id="x_twitter" placeholder="X (Twitter)" class="form-input">
+                            <input id="pinterest" placeholder="Pinterest" class="form-input">
+                        </div>
+
+                        <textarea id="terms" placeholder="Terms & Conditions" class="form-input" rows="2"></textarea>
+
+                        <div class="flex gap-2 pt-2">
+                            <button id="saveDefaultsBtn"
+                                class="bg-green-600 text-white w-full py-2 rounded font-bold">Save Info</button>
+                            <button id="lockSettingsBtn"
+                                class="bg-gray-500 text-white w-full py-2 rounded font-bold">Lock</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-700 mb-2">Details</h3>
+
+                    <select id="docTypeSelect" class="form-input mb-3 font-bold bg-slate-50 border-2 border-indigo-100">
+                        <option value="INVOICE">INVOICE</option>
+                        <option value="PROFORMA">PROFORMA</option>
+                        <option value="QUOTATION">QUOTATION</option>
+                    </select>
+
+                    <input id="clientCompany" placeholder="Client Name" class="form-input mb-2">
+                    <textarea id="clientAddress" placeholder="Client Address" class="form-input mb-2"
+                        rows="2"></textarea>
+
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <div class="flex">
+                            <input id="invoiceNumber" placeholder="Inv #" class="form-input rounded-r-none border-r-0">
+                            <button id="incInvBtn"
+                                class="bg-gray-200 px-3 border border-l-0 border-gray-300 rounded-r hover:bg-gray-300 font-bold text-gray-600"
+                                title="Next Number">+</button>
+                        </div>
+                        <input id="customerID" placeholder="Cust ID" class="form-input">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="invoiceDate" type="date" class="form-input">
+                        <input id="dueDate" type="date" class="form-input">
+                    </div>
+                    <div class="flex items-center mt-2">
+                        <input id="isPaid" type="checkbox" class="w-5 h-5 mr-2">
+                        <label for="isPaid">Mark as Paid</label>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-700 mb-2">Items</h3>
+                    <div id="itemList" class="space-y-2"></div>
+                    <button id="addItemBtn" class="mt-2 text-blue-600 font-bold hover:underline">+ Add Item</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <textarea id="notes" placeholder="Bank Details / Notes" class="form-input h-24"></textarea>
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center"><label>Tax (%)</label><input id="tax"
+                                type="number" value="0" class="form-input w-20 text-right"></div>
+                        <div class="flex justify-between items-center"><label>Discount</label><input id="discount"
+                                type="number" value="0" class="form-input w-20 text-right"></div>
+                        <div class="flex justify-between items-center"><label class="text-blue-600 font-bold">Advance
+                                (%)</label><input id="advance" type="number" value="0"
+                                class="form-input w-20 text-right border-blue-200 bg-blue-50"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t bg-slate-50 flex flex-col gap-2">
+                <button id="saveToSheetBtn"
+                    class="bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700">Save to
+                    Database</button>
+                <div class="flex gap-2">
+                    <button id="newInvoiceBtn"
+                        class="w-1/3 bg-gray-600 text-white py-3 rounded-lg font-bold">New</button>
+                    <button id="generateBtn" class="w-2/3 bg-green-600 text-white py-3 rounded-lg font-bold">Download
+                        PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center">
+            <div id="preview-pane" class="w-full relative flex flex-col text-sm p-8 md:p-12">
+                <div id="paid-stamp"
+                    class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border-4 border-red-500 text-red-500 font-bold text-6xl px-4 py-1 -rotate-12 opacity-30 select-none">
+                    PAID</div>
+
+                <div id="header-bg"
+                    class="bg-cyan-400 text-white p-8 -mx-8 -mt-8 mb-8 rounded-b-xl flex justify-between">
+                    <div id="preview-logo" class="w-2/3">
+                        <h1 class="text-3xl font-bold">NUΞRA</h1>
+                    </div>
+                    <div class="text-right">
+                        <h2 id="preview-docTitle" class="text-4xl font-bold uppercase">INVOICE</h2>
+                        <p class="opacity-80 mt-1">#<span id="preview-invoiceNumber"></span></p>
+                    </div>
+                </div>
+
+                <div class="flex justify-between mb-8 items-start">
+                    <div>
+                        <p class="text-gray-500 font-bold text-xs uppercase mb-1">TO:</p>
+                        <p id="preview-clientCompany" class="font-bold text-lg text-slate-800"></p>
+                        <p id="preview-clientAddress" class="text-slate-600 whitespace-pre-line"></p>
+                        <p id="preview-customerID" class="text-xs text-slate-400 mt-1 uppercase font-bold"></p>
+                    </div>
+
+                    <div class="text-right">
+                        <div class="mb-3">
+                            <p class="text-gray-500 font-bold text-xs uppercase mb-0.5">Invoice Date:</p>
+                            <p id="preview-invoiceDate"
+                                class="font-orbitron text-slate-700 text-lg leading-none tracking-wide"></p>
+                        </div>
+                        <div>
+                            <p class="text-gray-500 font-bold text-xs uppercase mb-0.5">Due Date:</p>
+                            <p id="preview-dueDate"
+                                class="font-orbitron text-slate-700 text-lg leading-none tracking-wide"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex-grow">
+                    <table class="w-full mb-4">
+                        <thead>
+                            <tr id="table-header" class="bg-cyan-400 text-white text-left">
+                                <th class="p-3 rounded-l">Description</th>
+                                <th class="p-3 text-center">Qty</th>
+                                <th class="p-3 text-right">Price</th>
+                                <th class="p-3 text-right rounded-r">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preview-itemList" class="font-sans text-slate-700"></tbody>
+                    </table>
+                </div>
+
+                <div class="flex justify-between items-start mt-4">
+                    <div class="w-1/2 pr-4">
+                        <p class="text-gray-500 font-bold text-xs uppercase mb-2">Payment Info</p>
+                        <p id="preview-notes" class="bank-details whitespace-pre-line mb-4"></p>
+                        <div id="qr-container" class="hidden">
+                            <p class="text-xs font-bold text-slate-400 mb-1">SCAN TO PAY</p>
+                            <canvas id="qr-code"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="w-1/2 space-y-2 text-right">
+                        <div class="flex justify-between text-slate-500"><span>Subtotal</span><span
+                                id="preview-subtotal">₹0</span></div>
+                        <div class="flex justify-between text-slate-500"><span>Tax (<span
+                                    id="preview-tax-rate">0</span>%)</span><span id="preview-tax-amount">₹0</span></div>
+                        <div class="flex justify-between text-slate-500"><span>Discount</span><span
+                                id="preview-discount">-₹0</span></div>
+
+                        <div id="total-bg"
+                            class="bg-cyan-400 text-white font-bold text-lg p-2 rounded flex justify-between mt-2">
+                            <span>Total</span><span id="preview-total">₹0</span>
+                        </div>
+
+                        <div id="advance-section" class="hidden border-t mt-2 pt-2">
+                            <div class="flex justify-between text-blue-600 font-bold text-sm">
+                                <span>Advance (<span id="preview-advance-rate">0</span>%)</span>
+                                <span id="preview-advance-amount">₹0</span>
+                            </div>
+                            <div class="flex justify-between text-slate-800 font-bold text-lg mt-1">
+                                <span>Balance Due</span>
+                                <span id="preview-balance-due">₹0</span>
+                            </div>
+                        </div>
+
+                        <p id="amountInWords" class="amount-words text-right"></p>
+
+                        <div class="mt-8 pt-2">
+                            <p id="preview-yourName" class="font-bold text-sm text-slate-700"></p>
+                            <p class="text-xs text-slate-400">Authorised Signature</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-auto pt-4">
+                    <div class="border-t border-slate-300 mb-3"></div>
+                    <p id="preview-terms"
+                        class="text-center text-[10px] text-slate-400 font-bold uppercase tracking-wide mb-4"></p>
+                    <div class="text-center text-xs text-slate-400 font-sans">
+                        <div id="preview-socials" class="flex justify-center gap-4 mb-3 items-center"></div>
+                        <p>
+                            <span id="preview-yourCompany" class="font-bold"></span> •
+                            <span id="preview-footer-address"></span>
+                        </p>
+                        <p class="mt-1 space-x-2">
+                            <a id="link-phone" href="#">Phone</a> • <a id="link-email" href="#">Email</a> • <a
+                                id="link-web" href="#">www.nuera.space</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const { jsPDF } = window.jspdf;
+
+            // --- DEFAULTS ---
+            const defaults = {
+                themeColor: '#47d7e1',
+                yourCompany: 'NUΞRA',
+                yourName: 'J. Sharath Kumar',
+                yourAddress: '97/53 muniyappan kovil street\nkitchipalayam, salem - 636015.',
+                yourPhone: '+91 9944 15 2130',
+                yourEmail: 'nueradigi@gmail.com',
+                yourWebsite: 'https://www.nuera.space',
+                logoUrl: '',
+                paymentLink: 'upi://pay?pa=tcl.sharath@okicici&pn=NueraAgency&cu=INR',
+                googleSheetUrl: 'https://script.google.com/macros/s/AKfycbzjfAdYLBZSomNvAymueMvKrif-VMYiDr2g3hCEi1QSGxLeZQYv-ekUlAYnIRkq73ZvsA/exec',
+                linkedin: 'https://www.linkedin.com/company/nuera-glob/?viewAsMember=true',
+                instagram: 'https://www.instagram.com/nuera.space/',
+                facebook: 'https://www.facebook.com/nuera.space/',
+                youtube: 'https://www.youtube.com/channel/UCfBAs8b4WNa3cfHonBmYBGQ',
+                whatsapp: '919944152130',
+                x_twitter: '',
+                pinterest: '',
+                notes: 'Bank Details:\nBank: Indian Overseas Bank\nAccount Name: J. Sharath Kumar\nAccount Number: 056801000024753\nIFSC: IOBA0000568\nBranch: 0568 Fairlands\n\nThank you for your business!',
+                terms: 'Terms & Conditions: 1. Goods once sold will not be taken back. 2. Subject to Salem Jurisdiction.',
+                password: '1234'
+            };
+
+            // Icons
+            const socialIcons = {
+                linkedin: '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>',
+                instagram: '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M7.8,2H16.2C19.4,2 22,4.6 22,7.8V16.2A5.8,5.8 0 0,1 16.2,22H7.8C4.6,22 2,19.4 2,16.2V7.8A5.8,5.8 0 0,1 7.8,2M7.6,4A3.6,3.6 0 0,0 4,7.6V16.4C4,18.39 5.61,20 7.6,20H16.4A3.6,3.6 0 0,0 20,16.4V7.6C20,5.61 18.39,4 16.4,4H7.6M17.25,5.5A1.25,1.25 0 0,1 18.5,6.75A1.25,1.25 0 0,1 17.25,8A1.25,1.25 0 0,1 16,6.75A1.25,1.25 0 0,1 17.25,5.5M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9Z" /></svg>',
+                facebook: '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>',
+                youtube: '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>',
+                whatsapp: '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>',
+                x_twitter: '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+                pinterest: '<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.399.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.951-7.252 4.173 0 7.41 2.967 7.41 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.367 18.62 0 12.017 0z"/></svg>'
+            };
+
+            // Mapping
+            const fields = {
+                themeColor: document.getElementById('themeColor'),
+                yourCompany: document.getElementById('yourCompany'),
+                yourName: document.getElementById('yourName'),
+                yourAddress: document.getElementById('yourAddress'),
+                yourPhone: document.getElementById('yourPhone'),
+                yourEmail: document.getElementById('yourEmail'),
+                yourWebsite: document.getElementById('yourWebsite'),
+                logoUrl: document.getElementById('logoUrl'),
+                paymentLink: document.getElementById('paymentLink'),
+                googleSheetUrl: document.getElementById('googleSheetUrl'),
+                linkedin: document.getElementById('linkedin'),
+                instagram: document.getElementById('instagram'),
+                facebook: document.getElementById('facebook'),
+                youtube: document.getElementById('youtube'),
+                whatsapp: document.getElementById('whatsapp'),
+                x_twitter: document.getElementById('x_twitter'),
+                pinterest: document.getElementById('pinterest'),
+
+                clientCompany: document.getElementById('clientCompany'),
+                clientAddress: document.getElementById('clientAddress'),
+                invoiceNumber: document.getElementById('invoiceNumber'),
+                customerID: document.getElementById('customerID'),
+                invoiceDate: document.getElementById('invoiceDate'),
+                dueDate: document.getElementById('dueDate'),
+                isPaid: document.getElementById('isPaid'),
+                notes: document.getElementById('notes'),
+                terms: document.getElementById('terms'),
+                tax: document.getElementById('tax'),
+                discount: document.getElementById('discount'),
+                advance: document.getElementById('advance'),
+                itemList: document.getElementById('itemList'),
+                docTypeSelect: document.getElementById('docTypeSelect'),
+            };
+
+            let items = [{ desc: '', qty: 1, price: 0 }];
+            let sessionRandomID = Math.floor(1000 + Math.random() * 9000);
+
+            function numToWords(n) {
+                if (n === 0) return "";
+                const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
+                const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+                if ((n = n.toString()).length > 9) return 'overflow';
+                let n_array = ('000000000' + n).slice(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+                if (!n_array) return;
+
+                let str = '';
+                str += (n_array[1] != 0) ? (a[Number(n_array[1])] || b[n_array[1][0]] + ' ' + a[n_array[1][1]]) + 'Crore ' : '';
+                str += (n_array[2] != 0) ? (a[Number(n_array[2])] || b[n_array[2][0]] + ' ' + a[n_array[2][1]]) + 'Lakh ' : '';
+                str += (n_array[3] != 0) ? (a[Number(n_array[3])] || b[n_array[3][0]] + ' ' + a[n_array[3][1]]) + 'Thousand ' : '';
+                str += (n_array[4] != 0) ? (a[Number(n_array[4])] || b[n_array[4][0]] + ' ' + a[n_array[4][1]]) + 'Hundred ' : '';
+                str += (n_array[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n_array[5])] || b[n_array[5][0]] + ' ' + a[n_array[5][1]]) : '';
+                return str + 'Only';
+            }
+
+            function init() {
+                Object.keys(defaults).forEach(key => { if (fields[key]) fields[key].value = defaults[key]; });
+                fields.invoiceDate.valueAsDate = new Date();
+                const due = new Date(); due.setDate(due.getDate() + 7);
+                fields.dueDate.valueAsDate = due;
+                generateInvoiceNumber();
+                renderItems();
+                updatePreview();
+            }
+
+            function renderItems() {
+                fields.itemList.innerHTML = '';
+                items.forEach((item, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex gap-2 mb-2';
+                    row.innerHTML = `<input class="form-input flex-grow desc" value="${item.desc}" placeholder="Description"><input type="number" class="form-input w-16 text-center qty" value="${item.qty}" placeholder="Qty"><input type="number" class="form-input w-24 text-right price" value="${item.price}" placeholder="Price"><button class="text-red-500 font-bold px-2 del-btn">&times;</button>`;
+                    row.querySelector('.desc').oninput = (e) => { item.desc = e.target.value; updatePreview(); };
+                    row.querySelector('.qty').oninput = (e) => { item.qty = parseFloat(e.target.value) || 0; updatePreview(); };
+                    row.querySelector('.price').oninput = (e) => { item.price = parseFloat(e.target.value) || 0; updatePreview(); };
+                    row.querySelector('.del-btn').onclick = () => { if (items.length > 1) { items.splice(index, 1); renderItems(); updatePreview(); } };
+                    fields.itemList.appendChild(row);
+                });
+            }
+
+            document.getElementById('addItemBtn').onclick = () => { items.push({ desc: '', qty: 1, price: 0 }); renderItems(); updatePreview(); };
+
+            function updatePreview() {
+                const els = {
+                    header: document.getElementById('header-bg'),
+                    table: document.getElementById('table-header'),
+                    total: document.getElementById('total-bg'),
+                    logo: document.getElementById('preview-logo'),
+                    invNum: document.getElementById('preview-invoiceNumber'),
+                    docTitle: document.getElementById('preview-docTitle'),
+                    clientCo: document.getElementById('preview-clientCompany'),
+                    clientAddr: document.getElementById('preview-clientAddress'),
+                    custId: document.getElementById('preview-customerID'),
+                    invDate: document.getElementById('preview-invoiceDate'),
+                    dueDate: document.getElementById('preview-dueDate'),
+                    list: document.getElementById('preview-itemList'),
+                    sub: document.getElementById('preview-subtotal'),
+                    taxR: document.getElementById('preview-tax-rate'),
+                    taxA: document.getElementById('preview-tax-amount'),
+                    disc: document.getElementById('preview-discount'),
+                    tot: document.getElementById('preview-total'),
+                    advSection: document.getElementById('advance-section'),
+                    advRate: document.getElementById('preview-advance-rate'),
+                    advAmt: document.getElementById('preview-advance-amount'),
+                    balDue: document.getElementById('preview-balance-due'),
+                    notes: document.getElementById('preview-notes'),
+                    terms: document.getElementById('preview-terms'),
+                    amtWords: document.getElementById('amountInWords'),
+                    yourName: document.getElementById('preview-yourName'),
+                    yourCo: document.getElementById('preview-yourCompany'),
+                    footerAddr: document.getElementById('preview-footer-address'),
+                    linkPh: document.getElementById('link-phone'),
+                    linkEm: document.getElementById('link-email'),
+                    linkWeb: document.getElementById('link-web'),
+                    stamp: document.getElementById('paid-stamp'),
+                    qrBox: document.getElementById('qr-container'),
+                    qrCanvas: document.getElementById('qr-code'),
+                    qrLink: document.getElementById('qr-link-wrap'),
+                    socials: document.getElementById('preview-socials')
+                };
+
+                els.header.style.backgroundColor = fields.themeColor.value;
+                els.table.style.backgroundColor = fields.themeColor.value;
+                els.total.style.backgroundColor = fields.themeColor.value;
+
+                els.logo.innerHTML = fields.logoUrl.value ? `<img src="${fields.logoUrl.value}" class="h-12 max-w-full">` : `<h1 class="text-3xl font-bold font-orbitron">${fields.yourCompany.value}</h1>`;
+
+                // --- UPDATE DOC TITLE ---
+                els.docTitle.textContent = fields.docTypeSelect.value;
+
+                els.invNum.textContent = fields.invoiceNumber.value;
+                els.clientCo.textContent = fields.clientCompany.value;
+                els.clientAddr.textContent = fields.clientAddress.value;
+                els.custId.textContent = fields.customerID.value;
+
+                // --- DATES ---
+                els.invDate.textContent = fields.invoiceDate.value || new Date().toISOString().split('T')[0];
+                els.dueDate.textContent = fields.dueDate.value;
+
+                els.notes.textContent = fields.notes.value;
+                els.terms.textContent = fields.terms.value;
+                els.yourName.textContent = fields.yourName.value;
+                els.yourCo.textContent = fields.yourCompany.value;
+
+                els.footerAddr.textContent = fields.yourAddress.value.replace(/\n/g, ', ');
+
+                els.linkPh.textContent = fields.yourPhone.value; els.linkPh.href = `tel:${fields.yourPhone.value}`;
+                els.linkEm.textContent = fields.yourEmail.value; els.linkEm.href = `mailto:${fields.yourEmail.value}`;
+                els.linkWeb.textContent = "www.nuera.space"; els.linkWeb.href = fields.yourWebsite.value;
+
+                let subtotal = 0;
+                els.list.innerHTML = '';
+                items.forEach(item => {
+                    const total = item.qty * item.price; subtotal += total;
+                    els.list.innerHTML += `<tr class="border-b border-slate-100"><td class="p-3">${item.desc}</td><td class="p-3 text-center">${item.qty}</td><td class="p-3 text-right">₹${item.price}</td><td class="p-3 text-right">₹${total}</td></tr>`;
+                });
+
+                const taxRate = parseFloat(fields.tax.value) || 0;
+                const discount = parseFloat(fields.discount.value) || 0;
+                const advanceRate = parseFloat(fields.advance.value) || 0;
+
+                const taxAmt = (subtotal * taxRate) / 100;
+                const finalTotal = Math.round(subtotal + taxAmt - discount);
+
+                // Advance Calculation
+                const advanceAmt = Math.round((finalTotal * advanceRate) / 100);
+                const balanceDue = finalTotal - advanceAmt;
+
+                els.sub.textContent = `₹${subtotal}`;
+                els.taxR.textContent = taxRate;
+                els.taxA.textContent = `₹${taxAmt.toFixed(2)}`;
+                els.disc.textContent = `-₹${discount}`;
+                els.tot.textContent = `₹${finalTotal.toFixed(2)}`;
+
+                // Show Advance Section if > 0
+                if (advanceRate > 0) {
+                    els.advSection.classList.remove('hidden');
+                    els.advRate.textContent = advanceRate;
+                    els.advAmt.textContent = `₹${advanceAmt.toFixed(2)}`;
+                    els.balDue.textContent = `₹${balanceDue.toFixed(2)}`;
+                } else {
+                    els.advSection.classList.add('hidden');
+                }
+
+                els.amtWords.textContent = "Indian Rupees " + numToWords(finalTotal);
+
+                els.stamp.classList.toggle('hidden', !fields.isPaid.checked);
+                if (fields.paymentLink.value) {
+                    els.qrBox.classList.remove('hidden');
+                    new QRious({ element: els.qrCanvas, value: fields.paymentLink.value, size: 80 });
+                    // Removed logic that makes QR code clickable
+                } else els.qrBox.classList.add('hidden');
+
+                const socialMap = [
+                    { val: fields.linkedin.value, icon: socialIcons.linkedin },
+                    { val: fields.instagram.value, icon: socialIcons.instagram },
+                    { val: fields.facebook.value, icon: socialIcons.facebook },
+                    { val: fields.youtube.value, icon: socialIcons.youtube },
+                    { val: fields.whatsapp.value, icon: socialIcons.whatsapp, link: `https://wa.me/${fields.whatsapp.value.replace(/[^0-9]/g, '')}` },
+                    { val: fields.x_twitter.value, icon: socialIcons.x_twitter },
+                    { val: fields.pinterest.value, icon: socialIcons.pinterest }
+                ];
+                els.socials.innerHTML = socialMap.filter(s => s.val).map(s => `<a href="${s.link || s.val}" target="_blank" class="inline-block text-slate-400 hover:text-cyan-500 transition">${s.icon}</a>`).join('');
+            }
+
+            // --- SMART INITIALS LOGIC ---
+            document.getElementById('clientCompany').addEventListener('input', (e) => {
+                const rawName = e.target.value.trim();
+                if (rawName.length > 0) {
+                    const initials = rawName.split(/[\s-]+/)
+                        .filter(word => word.length > 0)
+                        .map(word => word[0].toUpperCase())
+                        .join('');
+                    fields.customerID.value = `CUST-${initials}-${sessionRandomID}`;
+                    updatePreview();
+                }
+            });
+
+            // --- INVOICE NUMBER INCREMENT ---
+            document.getElementById('incInvBtn').onclick = () => {
+                let current = fields.invoiceNumber.value;
+                let match = current.match(/^(.*-)(\d+)$/);
+                if (match) {
+                    let prefix = match[1];
+                    let num = parseInt(match[2]);
+                    fields.invoiceNumber.value = prefix + (num + 1).toString().padStart(match[2].length, '0');
+                } else {
+                    let matchSimple = current.match(/(\d+)$/);
+                    if (matchSimple) {
+                        let num = parseInt(matchSimple[0]);
+                        fields.invoiceNumber.value = current.replace(/\d+$/, (num + 1));
+                    }
+                }
+                updatePreview();
+            };
+
+            function generateInvoiceNumber() {
+                const today = new Date();
+                const prefix = `${today.getFullYear()}${(today.getMonth() + 1).toString().padStart(2, '0')}${today.getDate().toString().padStart(2, '0')}`;
+                fields.invoiceNumber.value = `${prefix}-001`;
+                fields.customerID.value = `CUST-XX-${sessionRandomID}`;
+            }
+
+            Object.values(fields).forEach(el => { if (el && el.tagName !== 'DIV') el.addEventListener('input', updatePreview); });
+
+            document.getElementById('newInvoiceBtn').onclick = () => {
+                if (confirm("New invoice?")) {
+                    items = [{ desc: '', qty: 1, price: 0 }];
+                    fields.clientCompany.value = '';
+                    fields.clientAddress.value = '';
+                    fields.isPaid.checked = false;
+                    sessionRandomID = Math.floor(1000 + Math.random() * 9000);
+                    generateInvoiceNumber();
+                    renderItems();
+                    updatePreview();
+                }
+            };
+
+            document.getElementById('generateBtn').onclick = () => {
+                const btn = document.getElementById('generateBtn');
+                const invoice = document.getElementById('preview-pane');
+                btn.textContent = "Processing..."; btn.disabled = true;
+                html2canvas(invoice, { scale: 2, useCORS: true }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/jpeg', 0.8);
+                    const pdf = new jsPDF('p', 'pt', 'a4');
+                    const w = pdf.internal.pageSize.getWidth(); const h = pdf.internal.pageSize.getHeight();
+                    pdf.addImage(imgData, 'JPEG', 0, 0, w, h);
+                    const rect = invoice.getBoundingClientRect(); const scale = w / rect.width;
+                    invoice.querySelectorAll('a').forEach(link => {
+                        const r = link.getBoundingClientRect();
+                        if (r.width > 0) pdf.link((r.left - rect.left) * scale, (r.top - rect.top) * scale, r.width * scale, r.height * scale, { url: link.href });
+                    });
+                    pdf.save(`${fields.invoiceNumber.value}.pdf`);
+                    btn.textContent = "Download PDF"; btn.disabled = false;
+                });
+            };
+
+            // --- UPDATED SAVE TO SHEET (With New Fields) ---
+            document.getElementById('saveToSheetBtn').onclick = async () => {
+                const url = fields.googleSheetUrl.value;
+                const btn = document.getElementById('saveToSheetBtn');
+
+                if (!url) return alert("Error: No Google Sheet URL found in settings.");
+
+                btn.textContent = "Saving...";
+                btn.disabled = true;
+
+                const summary = items.map(i => `${i.desc} (${i.qty})`).join(', ');
+
+                const formData = new FormData();
+
+                // Existing Data
+                formData.append('Invoice No', fields.invoiceNumber.value);
+                formData.append('Client Name', fields.clientCompany.value);
+                formData.append('Service', summary);
+                formData.append('Amount', document.getElementById('preview-total').innerText);
+                formData.append('Status', fields.isPaid.checked ? 'Paid' : 'Unpaid');
+
+                // --- NEW DATA ADDED HERE ---
+                formData.append('Invoice Date', fields.invoiceDate.value);
+                formData.append('Due Date', fields.dueDate.value);
+                formData.append('Customer ID', fields.customerID.value);
+                formData.append('Bill Type', fields.docTypeSelect.value); // Captures INVOICE / PROFORMA / QUOTATION
+
+                try {
+                    await fetch(url, { method: 'POST', body: formData });
+                    alert("✅ Saved to Database!");
+                }
+                catch (e) {
+                    // Google Sheets often returns an error even when it works due to CORS, this catches it.
+                    alert("✅ Data sent! (Check your Google Sheet)");
+                }
+
+                btn.textContent = "Save to Database";
+                btn.disabled = false;
+            };
+
+            document.getElementById('unlockSettingsBtn').onclick = () => { if (document.getElementById('settingsPassword').value === defaults.password) { document.getElementById('settingsContent').classList.remove('hidden'); document.getElementById('settingsLockView').classList.add('hidden'); } else { alert("Wrong Password"); } };
+            document.getElementById('lockSettingsBtn').onclick = () => { document.getElementById('settingsContent').classList.add('hidden'); document.getElementById('settingsLockView').classList.remove('hidden'); };
+
+            init();
+        });
+    </script>
+</body>
+
+</html>
